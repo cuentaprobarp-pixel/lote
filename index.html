@@ -142,46 +142,46 @@
   <div class="container">
     <header>
       <div>
-        <h1>Diagrama Visual — Patio de Minerales (5×4)</h1>
-        <div class="sub">20 bahías con cupos, lona azul estándar, trazabilidad de operadores y promedio por bolsa</div>
+        <h1>Diagrama Visual — Patio de Minerales (5x4)</h1>
+        <div class="sub">20 bahias con cupos, lona azul estandar, trazabilidad de operadores y promedio por bolsa</div>
       </div>
       <div class="toolbar">
-        <button onclick="exportCSV()">📥 Descargar CSV</button>
-        <button onclick="exportJSON()">💾 Respaldo JSON</button>
+        <button onclick="exportCSV()">Descargar CSV</button>
+        <button onclick="exportJSON()">Respaldo JSON</button>
         <label class="btn-file">
-          📂 Cargar JSON
+          Cargar JSON
           <input type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
         </label>
-        <button class="danger" onclick="resetDemo()">↺ Restaurar Ejemplos</button>
+        <button class="danger" onclick="resetDemo()">Restaurar Ejemplos</button>
       </div>
     </header>
 
     <div class="kpis" id="kpis"></div>
 
     <div class="legend">
-      <span class="pill p-libre">🟢 Libre / Disponible</span>
-      <span class="pill p-rec">🟡 Recepción / Muestreo</span>
-      <span class="pill p-lab">🔴 Bajo Lona Azul / Lab</span>
-      <span class="pill p-desp">🔵 Validado / Despacho</span>
+      <span class="pill p-libre">[LIBRE] Disponible</span>
+      <span class="pill p-rec">[RECEPCION] Muestreo</span>
+      <span class="pill p-lab">[LONA AZUL] Pendiente Lab</span>
+      <span class="pill p-desp">[DESPACHO] Validado</span>
     </div>
 
     <div class="layout">
       <div class="map-wrapper">
-        <div class="ref-top">⬆️ FONDO DEL PATIO (FILA E → FILA A • 4 COLUMNAS) ⬆️</div>
+        <div class="ref-top">FONDO DEL PATIO (FILA E -> FILA A • 4 COLUMNAS)</div>
         <div class="grid" id="grid"></div>
-        <div class="ref-bottom">🚧 PASILLO DE ACCESO / LOSA DE HORMIGÓN Y CONOS DE SEGURIDAD (FRENTE) 🚧</div>
+        <div class="ref-bottom">PASILLO DE ACCESO / LOSA DE HORMIGON Y CONOS DE SEGURIDAD (FRENTE)</div>
       </div>
 
       <div class="panel">
-        <h2 id="panelTitle">Ficha de Bahía A-01</h2>
+        <h2 id="panelTitle">Ficha de Bahia A-01</h2>
         <form id="bayForm" onsubmit="saveBay(event)">
           <div class="row2">
             <div class="field">
-              <label>Nombre / Código de Lote</label>
+              <label>Nombre / Codigo de Lote</label>
               <input type="text" id="fLote" placeholder="Ej: Franke" />
             </div>
             <div class="field">
-              <label>Cupo Máximo Bahía (t)</label>
+              <label>Cupo Maximo Bahia (t)</label>
               <input type="number" id="fCupo" step="0.1" min="0.1" value="3.0" />
             </div>
           </div>
@@ -195,7 +195,7 @@
               <label>Estado</label>
               <select id="fEstado">
                 <option value="Libre">Libre</option>
-                <option value="Recepción">Recepción / Muestreo</option>
+                <option value="Recepción">Recepcion / Muestreo</option>
                 <option value="Lab">Bajo Lona Azul / Lab</option>
                 <option value="Despacho">Validado / Despacho</option>
               </select>
@@ -214,8 +214,8 @@
           </div>
 
           <div class="field">
-            <label>Operador Responsable de Recepción</label>
-            <input type="text" id="fOpRecepcion" placeholder="Nombre operador recepción" />
+            <label>Operador Responsable de Recepcion</label>
+            <input type="text" id="fOpRecepcion" placeholder="Nombre operador recepcion" />
           </div>
 
           <div class="field">
@@ -225,8 +225,8 @@
 
           <div class="row2">
             <div class="field">
-              <label>Mineral / Observación</label>
-              <input type="text" id="fMineral" placeholder="Ej: Óxido / Sulfuro" />
+              <label>Mineral / Observacion</label>
+              <input type="text" id="fMineral" placeholder="Ej: Oxido / Sulfuro" />
             </div>
             <div class="field">
               <label>Cobertura</label>
@@ -237,19 +237,19 @@
           <div class="avg-box" id="liveAvgBox"></div>
 
           <div class="actions">
-            <button type="submit" class="primary">💾 Guardar Bahía</button>
-            <button type="button" class="danger" onclick="clearBay()">🧹 Liberar Bahía</button>
+            <button type="submit" class="primary">Guardar Bahia</button>
+            <button type="button" class="danger" onclick="clearBay()">Liberar Bahia</button>
           </div>
         </form>
       </div>
     </div>
 
     <div class="table-card">
-      <h3 style="margin:0 0 10px 0; font-size:1rem;">Inventario Consolidado (20 Bahías)</h3>
+      <h3 style="margin:0 0 10px 0; font-size:1rem;">Inventario Consolidado (20 Bahias)</h3>
       <table>
         <thead>
           <tr>
-            <th>Bahía</th>
+            <th>Bahia</th>
             <th>Lote</th>
             <th>Estado</th>
             <th>Fecha Ingreso</th>
@@ -258,7 +258,7 @@
             <th>Bolsas</th>
             <th>Prom. Bolsa (kg)</th>
             <th>Cobertura</th>
-            <th>Op. Recepción</th>
+            <th>Op. Recepcion</th>
             <th>Op. Entrega</th>
           </tr>
         </thead>
@@ -274,17 +274,17 @@
     const COORDS = ["A", "B", "C", "D", "E"].flatMap(f => COLS.map(c => `${f}-0${c}`));
 
     const ESTADO_LABEL = {
-      Libre: "🟢 LIBRE",
-      Recepción: "🟡 RECEPCIÓN",
-      Lab: "🔴 LONA AZUL / LAB",
-      Despacho: "🔵 DESPACHO"
+      Libre: "LIBRE",
+      Recepción: "RECEPCION",
+      Lab: "LONA AZUL / LAB",
+      Despacho: "DESPACHO"
     };
 
     const DEMO_DATA = {
-      "A-01": { lote: "Franke", cupo: 3.0, fechaIngreso: "2026-12-10", peso: 1.80, bolsas: 36, lona: "Lona Azul", estado: "Despacho", opRecepcion: "J. Pérez", opEntrega: "R. Tapia", mineral: "Muestra Planta" },
+      "A-01": { lote: "Franke", cupo: 3.0, fechaIngreso: "2026-12-10", peso: 1.80, bolsas: 36, lona: "Lona Azul", estado: "Despacho", opRecepcion: "J. Perez", opEntrega: "R. Tapia", mineral: "Muestra Planta" },
       "A-02": { lote: "Aguilucho", cupo: 3.0, fechaIngreso: "2026-12-12", peso: 1.44, bolsas: 32, lona: "Lona Azul", estado: "Lab", opRecepcion: "M. Rojas", opEntrega: "-", mineral: "Bajo Lona Azul" },
       "B-01": { lote: "Altamira", cupo: 3.5, fechaIngreso: "2026-12-13", peso: 2.10, bolsas: 42, lona: "Lona Azul", estado: "Recepción", opRecepcion: "C. Soto", opEntrega: "-", mineral: "Control Ingreso" },
-      "B-02": { lote: "Barreal seco", cupo: 3.0, fechaIngreso: "2026-12-14", peso: 1.25, bolsas: 25, lona: "Lona Azul", estado: "Lab", opRecepcion: "J. Pérez", opEntrega: "-", mineral: "Muestreo Seco" },
+      "B-02": { lote: "Barreal seco", cupo: 3.0, fechaIngreso: "2026-12-14", peso: 1.25, bolsas: 25, lona: "Lona Azul", estado: "Lab", opRecepcion: "J. Perez", opEntrega: "-", mineral: "Muestreo Seco" },
       "C-01": { lote: "Tailandia", cupo: 4.0, fechaIngreso: "2026-12-15", peso: 2.60, bolsas: 52, lona: "Lona Azul", estado: "Recepción", opRecepcion: "M. Rojas", opEntrega: "-", mineral: "Acopio Lona Azul" }
     };
 
@@ -365,7 +365,7 @@
 
       document.getElementById("kpis").innerHTML = `
         <div class="kpi">
-          <div class="kpi-label">Bahías Ocupadas</div>
+          <div class="kpi-label">Bahias Ocupadas</div>
           <div class="kpi-val">${ocupadas} / ${COORDS.length}</div>
           <div class="kpi-sub">${COORDS.length - ocupadas} libres</div>
         </div>
@@ -377,11 +377,11 @@
         <div class="kpi">
           <div class="kpi-label">Total Bolsas</div>
           <div class="kpi-val">${totalBolsas}</div>
-          <div class="kpi-sub">Con lona azul estándar</div>
+          <div class="kpi-sub">Con lona azul estandar</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Promedio Peso / Bolsa</div>
-          <div class="kpi-val">${promGlobalKg !== null ? promGlobalKg.toFixed(1) + " kg" : "—"}</div>
+          <div class="kpi-val">${promGlobalKg !== null ? promGlobalKg.toFixed(1) + " kg" : "-"}</div>
           <div class="kpi-sub">${promGlobalKg !== null ? (promGlobalKg / 1000).toFixed(4) + " t/bolsa" : "Sin bolsas registradas"}</div>
         </div>
       `;
@@ -405,7 +405,7 @@
           const metaHtml = info.estado !== "Libre"
             ? `
               <div><strong>Peso:</strong> ${peso.toFixed(2)} / ${cupo.toFixed(1)} t cupo ${overCupo ? '<span class="cupo-alert">(EXCEDE)</span>' : ""}</div>
-              <div><strong>Bolsas:</strong> ${bolsas} • <strong>Prom:</strong> ${avgKg !== null ? avgKg.toFixed(1) + " kg" : "—"}</div>
+              <div><strong>Bolsas:</strong> ${bolsas} • <strong>Prom:</strong> ${avgKg !== null ? avgKg.toFixed(1) + " kg" : "-"}</div>
               <div><strong>Ingreso:</strong> ${info.fechaIngreso || "-"}</div>
               <div><strong>Rec:</strong> ${info.opRecepcion || "-"} | <strong>Ent:</strong> ${info.opEntrega || "-"}</div>
             `
@@ -417,7 +417,7 @@
           div.innerHTML = `
             <div>
               <div class="bay-top">
-                <span>📍 ${coord}</span>
+                <span>${coord}</span>
                 <span>${ESTADO_LABEL[info.estado]}</span>
               </div>
               <div class="bay-lote">${info.lote || "LIBRE"}</div>
@@ -441,7 +441,7 @@
           <td>${Number(i.peso).toFixed(2)}</td>
           <td>${Number(i.cupo).toFixed(1)}</td>
           <td>${i.bolsas}</td>
-          <td>${avgKg !== null ? avgKg.toFixed(1) + " kg" : "—"}</td>
+          <td>${avgKg !== null ? avgKg.toFixed(1) + " kg" : "-"}</td>
           <td>${i.lona}</td>
           <td>${i.opRecepcion || "-"}</td>
           <td>${i.opEntrega || "-"}</td>
@@ -470,7 +470,7 @@
 
     function updateForm() {
       const info = db[selectedBay];
-      document.getElementById("panelTitle").textContent = `Ficha de Bahía ${selectedBay}`;
+      document.getElementById("panelTitle").textContent = `Ficha de Bahia ${selectedBay}`;
       document.getElementById("fLote").value = info.lote || "";
       document.getElementById("fCupo").value = info.cupo ?? 3.0;
       document.getElementById("fFechaIngreso").value = info.fechaIngreso || new Date().toISOString().slice(0, 10);
@@ -514,7 +514,7 @@
     }
 
     function resetDemo() {
-      if (!confirm("¿Restaurar los lotes de ejemplo (Franke, Aguilucho, Altamira, Barreal seco, Tailandia)?")) return;
+      if (!confirm("Restaurar los lotes de ejemplo (Franke, Aguilucho, Altamira, Barreal seco, Tailandia)?")) return;
       db = buildDefaultDB();
       persistDB();
       render();
@@ -555,7 +555,7 @@
           render();
           alert("Respaldo cargado correctamente.");
         } catch {
-          alert("El archivo JSON no es válido.");
+          alert("El archivo JSON no es valido.");
         }
       };
       reader.readAsText(file);
