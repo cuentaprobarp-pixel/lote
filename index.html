@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patio de Minerales — Control Digital</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f172a;
+      --libre-bg: #dcfce7;
+      --libre-bd: #16a34a;
+      --libre-tx: #14532d;
+      --rec-bg: #fef3c7;
+      --rec-bd: #d97706;
+      --rec-tx: #78350f;
+      --lab-bg: #fee2e2;
+      --lab-bd: #dc2626;
+      --lab-tx: #7f1d1d;
+      --desp-bg: #dbeafe;
+      --desp-bd: #2563eb;
+      --desp-tx: #1e3a8a;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 1320px; margin: 0 auto; }
+
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.45rem; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .btn-file {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: 0.15s;
+    }
+    button:hover, .btn-file:hover { background: #e2e8f0; }
+    button.primary { background: #0f172a; color: #fff; border-color: #0f172a; }
+    button.primary:hover { background: #1e293b; }
+    button.danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    button.danger:hover { background: #fecaca; }
+
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px; margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
+
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; font-size: 0.82rem; font-weight: 600;
+    }
+    .pill { padding: 4px 10px; border-radius: 6px; border: 1.5px solid; }
+    .p-libre { background: var(--libre-bg); border-color: var(--libre-bd); color: var(--libre-tx); }
+    .p-rec { background: var(--rec-bg); border-color: var(--rec-bd); color: var(--rec-tx); }
+    .p-lab { background: var(--lab-bg); border-color: var(--lab-bd); color: var(--lab-tx); }
+    .p-desp { background: var(--desp-bg); border-color: var(--desp-bd); color: var(--desp-tx); }
+
+    .layout {
+      display: grid; grid-template-columns: 2.1fr 1fr; gap: 18px; align-items: start;
+    }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .map-wrapper {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .ref-top {
+      background: #1e293b; color: #f8fafc; text-align: center; padding: 7px;
+      border-radius: 8px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.4px; margin-bottom: 12px;
+    }
+    .ref-bottom {
+      background: #e2e8f0; border: 1.5px dashed #64748b; color: #334155; text-align: center;
+      padding: 8px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; margin-top: 12px;
+    }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    }
+    @media (max-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .bay {
+      border-radius: 10px; padding: 10px; border: 2px solid; cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s; min-height: 138px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .bay:hover { transform: translateY(-2px); }
+    .bay.active { outline: 3px solid #0f172a; outline-offset: 2px; }
+
+    .st-Libre { background: var(--libre-bg); border-color: var(--libre-bd); color: var(--libre-tx); }
+    .st-Recepción { background: var(--rec-bg); border-color: var(--rec-bd); color: var(--rec-tx); }
+    .st-Lab { background: var(--lab-bg); border-color: var(--lab-bd); color: var(--lab-tx); }
+    .st-Despacho { background: var(--desp-bg); border-color: var(--desp-bd); color: var(--desp-tx); }
+
+    .bay-top { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 800; }
+    .bay-lote { font-size: 1.05rem; font-weight: 900; color: #0f172a; margin: 5px 0 2px 0; }
+    .bay-min { font-size: 0.82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bay-meta { font-size: 0.75rem; opacity: 0.9; margin-top: 4px; }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .panel h2 { margin: 0 0 12px 0; font-size: 1.1rem; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.9rem; background: #fff;
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+    .qr-box {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .qr-box img { width: 84px; height: 84px; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+    .qr-info { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+
+    .table-card {
+      margin-top: 18px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; font-weight: 700; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Diagrama Visual — Patio de Minerales</h1>
+        <div class="sub">Control espacial de lotes, lonas, bolsas y estado de laboratorio</div>
+      </div>
+      <div class="toolbar">
+        <button onclick="exportCSV()">📥 Descargar CSV</button>
+        <button onclick="exportJSON()">💾 Respaldo JSON</button>
+        <label class="btn-file">
+          📂 Cargar JSON
+          <input type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
+        </label>
+        <button class="danger" onclick="resetDemo()">↺ Restaurar Demo</button>
+      </div>
+    </header>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="legend">
+      <span class="pill p-libre">🟢 Libre / Disponible</span>
+      <span class="pill p-rec">🟡 Recepción / Muestreo</span>
+      <span class="pill p-lab">🔴 Bajo Lona / Pendiente Lab</span>
+      <span class="pill p-desp">🔵 Validado / Listo Despacho</span>
+    </div>
+
+    <div class="layout">
+      <div class="map-wrapper">
+        <div class="ref-top">⬆️ FONDO DEL PATIO (SECTOR CONTENEDOR AZUL / ACOPIOS MAYORES) ⬆️</div>
+        <div class="grid" id="grid"></div>
+        <div class="ref-bottom">🚧 PASILLO DE ACCESO / LOSA DE HORMIGÓN Y CONOS DE SEGURIDAD (FRENTE) 🚧</div>
+      </div>
+
+      <div class="panel">
+        <h2 id="panelTitle">Ficha de Bahía A-01</h2>
+        <form id="bayForm" onsubmit="saveBay(event)">
+          <div class="field">
+            <label>Código de Lote (dejar vacío para liberar)</label>
+            <input type="text" id="fLote" placeholder="Ej: LOTE-106" />
+          </div>
+          <div class="field">
+            <label>Mineral / Procedencia</label>
+            <input type="text" id="fMineral" placeholder="Ej: Calcopirita / Cu" />
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>Peso (toneladas)</label>
+              <input type="number" id="fPeso" step="0.1" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label>Cantidad de Bolsas</label>
+              <input type="number" id="fBolsas" step="1" min="0" value="0" />
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>Lona / Cobertura</label>
+              <select id="fLona">
+                <option>Sin lona</option>
+                <option>Lona Azul</option>
+                <option>Lona Amarilla</option>
+                <option>Lona Naranja</option>
+                <option>Lona Gris</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Estado</label>
+              <select id="fEstado">
+                <option value="Libre">Libre</option>
+                <option value="Recepción">Recepción / Muestreo</option>
+                <option value="Lab">Bajo Lona / Lab</option>
+                <option value="Despacho">Validado / Despacho</option>
+              </select>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>Ley Lab (% Cu / g/t Au)</label>
+              <input type="text" id="fLey" placeholder="Ej: 1.45% Cu" />
+            </div>
+            <div class="field">
+              <label>Responsable</label>
+              <input type="text" id="fOperario" placeholder="Nombre" />
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="primary">💾 Guardar Cambios</button>
+            <button type="button" class="danger" onclick="clearBay()">🧹 Liberar Bahía</button>
+          </div>
+        </form>
+
+        <div class="qr-box" id="qrBox"></div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <h3 style="margin:0 0 10px 0; font-size:1rem;">Inventario Consolidado del Patio</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Bahía</th>
+            <th>Lote</th>
+            <th>Mineral</th>
+            <th>Peso (t)</th>
+            <th>Bolsas</th>
+            <th>Lona</th>
+            <th>Estado</th>
+            <th>Ley</th>
+            <th>Responsable</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "patio_minerales_v1";
+    const FILAS = ["C", "B", "A"];
+    const COLS = [1, 2, 3, 4];
+    const COORDS = ["A", "B", "C"].flatMap(f => COLS.map(c => `${f}-0${c}`));
+
+    const ESTADO_LABEL = {
+      Libre: "🟢 LIBRE",
+      Recepción: "🟡 RECEPCIÓN",
+      Lab: "🔴 BAJO LONA",
+      Despacho: "🔵 DESPACHO"
+    };
+
+    const DEMO_DATA = {
+      "A-01": { lote: "LOTE-095", mineral: "Calcopirita / Cu", peso: 1.8, bolsas: 12, lona: "Lona Azul", estado: "Despacho", ley: "1.65% Cu", operario: "J. Pérez", fecha: "2026-12-10" },
+      "A-02": { lote: "LOTE-102", mineral: "Óxido / Cu", peso: 1.4, bolsas: 9, lona: "Lona Amarilla", estado: "Lab", ley: "Pendiente", operario: "M. Rojas", fecha: "2026-12-14" },
+      "B-01": { lote: "LOTE-104", mineral: "Sulfuro / Au-Cu", peso: 2.2, bolsas: 15, lona: "Lona Naranja", estado: "Recepción", ley: "Pendiente", operario: "C. Soto", fecha: "2026-12-15" }
+    };
+
+    let selectedBay = "A-01";
+    let db = loadDB();
+
+    function buildDefaultDB() {
+      const data = {};
+      COORDS.forEach(c => {
+        data[c] = DEMO_DATA[c]
+          ? { ...DEMO_DATA[c] }
+          : { lote: "", mineral: "", peso: 0, bolsas: 0, lona: "Sin lona", estado: "Libre", ley: "-", operario: "-", fecha: "-" };
+      });
+      return data;
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return buildDefaultDB();
+        const parsed = JSON.parse(raw);
+        COORDS.forEach(c => {
+          if (!parsed[c]) parsed[c] = { lote: "", mineral: "", peso: 0, bolsas: 0, lona: "Sin lona", estado: "Libre", ley: "-", operario: "-", fecha: "-" };
+        });
+        return parsed;
+      } catch {
+        return buildDefaultDB();
+      }
+    }
+
+    function persistDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function render() {
+      // KPIs
+      let ocupadas = 0, tonelaje = 0, pendLab = 0;
+      COORDS.forEach(c => {
+        if (db[c].estado !== "Libre") {
+          ocupadas++;
+          tonelaje += Number(db[c].peso) || 0;
+        }
+        if (db[c].estado === "Lab") pendLab++;
+      });
+
+      document.getElementById("kpis").innerHTML = `
+        <div class="kpi"><div class="kpi-label">Bahías Ocupadas</div><div class="kpi-val">${ocupadas} / ${COORDS.length}</div></div>
+        <div class="kpi"><div class="kpi-label">Tonelaje en Patio</div><div class="kpi-val">${tonelaje.toFixed(2)} t</div></div>
+        <div class="kpi"><div class="kpi-label">Pendiente Lab</div><div class="kpi-val">${pendLab}</div></div>
+        <div class="kpi"><div class="kpi-label">Espacios Libres</div><div class="kpi-val">${COORDS.length - ocupadas}</div></div>
+      `;
+
+      // Mapa
+      const gridEl = document.getElementById("grid");
+      gridEl.innerHTML = "";
+      FILAS.forEach(f => {
+        COLS.forEach(col => {
+          const coord = `${f}-0${col}`;
+          const info = db[coord];
+          const div = document.createElement("div");
+          div.className = `bay st-${info.estado} ${selectedBay === coord ? "active" : ""}`;
+          div.onclick = () => selectBay(coord);
+          div.innerHTML = `
+            <div>
+              <div class="bay-top">
+                <span>📍 ${coord}</span>
+                <span>${ESTADO_LABEL[info.estado]}</span>
+              </div>
+              <div class="bay-lote">${info.lote || "LIBRE"}</div>
+              <div class="bay-min">${info.mineral || "Sin material"}</div>
+            </div>
+            <div class="bay-meta">
+              ${info.estado !== "Libre" ? `${Number(info.peso).toFixed(1)} t • ${info.bolsas} bolsas<br>${info.lona} | Ley: ${info.ley}` : "Disponible para ingreso"}
+            </div>
+          `;
+          gridEl.appendChild(div);
+        });
+      });
+
+      // Tabla
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = COORDS.map(c => {
+        const i = db[c];
+        return `<tr>
+          <td><strong>${c}</strong></td>
+          <td>${i.lote || "-"}</td>
+          <td>${i.mineral || "-"}</td>
+          <td>${Number(i.peso).toFixed(1)}</td>
+          <td>${i.bolsas}</td>
+          <td>${i.lona}</td>
+          <td>${i.estado}</td>
+          <td>${i.ley}</td>
+          <td>${i.operario}</td>
+          <td>${i.fecha}</td>
+        </tr>`;
+      }).join("");
+
+      updateForm();
+    }
+
+    function selectBay(coord) {
+      selectedBay = coord;
+      render();
+    }
+
+    function updateForm() {
+      const info = db[selectedBay];
+      document.getElementById("panelTitle").textContent = `Ficha de Bahía ${selectedBay}`;
+      document.getElementById("fLote").value = info.lote || "";
+      document.getElementById("fMineral").value = info.mineral || "";
+      document.getElementById("fPeso").value = info.peso || 0;
+      document.getElementById("fBolsas").value = info.bolsas || 0;
+      document.getElementById("fLona").value = info.lona || "Sin lona";
+      document.getElementById("fEstado").value = info.estado || "Libre";
+      document.getElementById("fLey").value = info.ley === "-" ? "" : info.ley;
+      document.getElementById("fOperario").value = info.operario === "-" ? "" : info.operario;
+
+      const qrPayload = encodeURIComponent(`BAHIA:${selectedBay}|LOTE:${info.lote || "LIBRE"}|MIN:${info.mineral || "-"}|PESO:${info.peso}t`);
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${qrPayload}`;
+      document.getElementById("qrBox").innerHTML = `
+        <img src="${qrUrl}" alt="QR ${selectedBay}" />
+        <div class="qr-info">
+          <strong>Etiqueta QR — ${selectedBay}</strong><br>
+          Lote: <b>${info.lote || "LIBRE"}</b><br>
+          ${info.mineral || "Sin mineral asignado"}<br>
+          ${info.lona} • ${Number(info.peso).toFixed(1)} t
+        </div>
+      `;
+    }
+
+    function saveBay(e) {
+      e.preventDefault();
+      const lote = document.getElementById("fLote").value.trim();
+      const estadoSel = document.getElementById("fEstado").value;
+      db[selectedBay] = {
+        lote,
+        mineral: document.getElementById("fMineral").value.trim(),
+        peso: parseFloat(document.getElementById("fPeso").value) || 0,
+        bolsas: parseInt(document.getElementById("fBolsas").value, 10) || 0,
+        lona: document.getElementById("fLona").value,
+        estado: !lote ? "Libre" : (estadoSel === "Libre" ? "Recepción" : estadoSel),
+        ley: document.getElementById("fLey").value.trim() || "-",
+        operario: document.getElementById("fOperario").value.trim() || "-",
+        fecha: new Date().toISOString().slice(0, 10)
+      };
+      persistDB();
+      render();
+    }
+
+    function clearBay() {
+      db[selectedBay] = { lote: "", mineral: "", peso: 0, bolsas: 0, lona: "Sin lona", estado: "Libre", ley: "-", operario: "-", fecha: "-" };
+      persistDB();
+      render();
+    }
+
+    function resetDemo() {
+      if (!confirm("¿Restaurar los datos de ejemplo iniciales?")) return;
+      db = buildDefaultDB();
+      persistDB();
+      render();
+    }
+
+    function exportCSV() {
+      const headers = ["Bahia", "Lote", "Mineral", "Peso_t", "Bolsas", "Lona", "Estado", "Ley", "Responsable", "Fecha"];
+      const rows = COORDS.map(c => {
+        const i = db[c];
+        return [c, i.lote, i.mineral, i.peso, i.bolsas, i.lona, i.estado, i.ley, i.operario, i.fecha]
+          .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",");
+      });
+      downloadFile([headers.join(","), ...rows].join("\n"), "inventario_patio_minerales.csv", "text/csv;charset=utf-8;");
+    }
+
+    function exportJSON() {
+      downloadFile(JSON.stringify(db, null, 2), "respaldo_patio_minerales.json", "application/json");
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          COORDS.forEach(c => {
+            if (imported[c]) db[c] = imported[c];
+          });
+          persistDB();
+          render();
+          alert("Inventario cargado correctamente.");
+        } catch {
+          alert("El archivo JSON no tiene un formato válido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    render();
+  </script>
+</body>
+</html>
